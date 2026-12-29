@@ -1,4 +1,4 @@
-package com.pixelkeepers.clock;
+package io.github.xikka4ever.aniclock;
 
 import android.accessibilityservice.AccessibilityServiceInfo;
 import android.app.Activity;
@@ -15,7 +15,7 @@ import java.io.*;
 
 public final class LockScreenSettingsActivity extends Activity {
     private final int BG=0xff11151d,PANEL=0xff202a37,MINT=0xffa3e1d5,WHITE=0xffeef0f5,MUTED=0xffb0baca;
-    private LockConfig cfg;private LockClockView preview;private TextView status,position,wallStatus;
+    private LockConfig cfg;private LockClockView preview;private TextView status,position,wallStatus,dimPreviewStatus;
     private Switch enable,mask;private Button permission;private LinearLayout root;
     private SeekBar size,mw,mh,dim,zoom,wx,wy;
     private int dp(float n){return Math.round(n*getResources().getDisplayMetrics().density);}
@@ -39,14 +39,21 @@ public final class LockScreenSettingsActivity extends Activity {
     private void positionLabel(){
         position.setText(String.format(java.util.Locale.ROOT,"Положение: X %.0f%%   Y %.0f%%",cfg.get("x",.5f)*100,cfg.get("y",.40f)*100));
     }
+    private void selectDimPreview(String key){
+        if("dim".equals(key)||"dim_power_save".equals(key)){
+            boolean saver="dim_power_save".equals(key);
+            preview.setPreviewPowerSave(saver);
+            if(dimPreviewStatus!=null)dimPreviewStatus.setText(saver?"Предпросмотр: энергосбережение":"Предпросмотр: обычный режим");
+        }
+    }
     private SeekBar slider(String title,String key,float min,float max,float def){
         TextView label=text("",14,MUTED);add(label,14);
         SeekBar bar=new SeekBar(this);bar.setMax(100);bar.setProgress(Math.round((cfg.get(key,def)-min)/(max-min)*100));add(bar,0);
         Runnable refresh=()->label.setText(title+"   "+Math.round(cfg.get(key,def)*100)+"%");
         refresh.run();
         bar.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener(){
-            public void onProgressChanged(SeekBar b,int progress,boolean user){if(user){cfg.put(key,min+(max-min)*progress/100f);refresh.run();preview.invalidate();}}
-            public void onStartTrackingTouch(SeekBar b){}
+            public void onProgressChanged(SeekBar b,int progress,boolean user){if(user){cfg.put(key,min+(max-min)*progress/100f);selectDimPreview(key);refresh.run();preview.invalidate();}}
+            public void onStartTrackingTouch(SeekBar b){selectDimPreview(key);}
             public void onStopTrackingTouch(SeekBar b){}
         });return bar;
     }
@@ -72,8 +79,6 @@ public final class LockScreenSettingsActivity extends Activity {
         presets.addView(auto,new LinearLayout.LayoutParams(0,dp(48),1));LinearLayout.LayoutParams p2=new LinearLayout.LayoutParams(0,dp(48),1);p2.leftMargin=dp(8);presets.addView(center,p2);add(presets,8);
         auto.setOnClickListener(v->{cfg.position(.5f,.40f);positionLabel();preview.invalidate();});
         center.setOnClickListener(v->{cfg.position(.5f,.5f);positionLabel();preview.invalidate();});
-        Button savedPreset=button("Мои настройки · Pixel");
-        savedPreset.setOnClickListener(v->{cfg.screenshotPreset();recreate();});add(savedPreset,8);
         size=slider("Размер персонажей","size",.38f,.94f,.76f);
         add(text("Маскировка штатных часов",20,WHITE),24);
         wallStatus=text("",14,MUTED);add(wallStatus,6);
@@ -85,16 +90,19 @@ public final class LockScreenSettingsActivity extends Activity {
         mask.setOnCheckedChangeListener((v,b)->{cfg.put("mask",b);preview.invalidate();});
         mw=slider("Ширина маски","mw",.30f,.86f,.56f);
         mh=slider("Высота маски","mh",.12f,.36f,.28f);
-        dim=slider("Затемнение обоев","dim",0,.75f,.34f);
-        slider("Осветление при свайпе","swipeBrighten",0,.35f,.14f);
+        // Initialize the new preference once so each slider remains independent.
+        if(!cfg.p.contains("dim_power_save"))cfg.put("dim_power_save",cfg.powerSaveDimDefault());
+        dim=slider("Обычное затемнение","dim",0,1f,.34f);
+        slider("Затемнение при энергосбережении","dim_power_save",0,1f,cfg.powerSaveDimDefault());
+        dimPreviewStatus=text("Предпросмотр: системный режим",13,MUTED);add(dimPreviewStatus,5);
         zoom=slider("Масштаб обоев","zoom",1f,1.60f,1f);
         wx=slider("Сдвиг обоев по X","wx",-.30f,.30f,0f);
         wy=slider("Сдвиг обоев по Y","wy",-.30f,.30f,0f);
-        add(text("Часы скрываются при открытии шторки и возвращаются при закрытии без отдельной анимации. При смещении системных часов вверх маска и персонажи становятся прозрачнее, фон осветляется. Слой не перехватывает касания; при вводе PIN и разблокировке скрывается сразу. На AOD не работает.",13,MUTED),18);
+        add(text("Часы скрываются при открытии шторки, появлении уведомлений или медиаплеера на экране блокировки и автоматически возвращаются, когда они исчезают. При смещении системных часов вверх маска и персонажи становятся прозрачнее, фон осветляется. Слой не перехватывает касания; при вводе PIN и разблокировке скрывается сразу. На AOD не работает.",13,MUTED),18);
         Button reset=button("Сбросить положение и масштаб");reset.setOnClickListener(v->{cfg.reset();recreate();});add(reset,12);
         updateStatus();
     }
-    @Override protected void onResume(){super.onResume();if(permission!=null)updateStatus();}
+    @Override protected void onResume(){super.onResume();if(permission!=null)updateStatus();if(preview!=null)preview.setPreviewPowerSave(null);if(dimPreviewStatus!=null)dimPreviewStatus.setText("Предпросмотр: системный режим");}
     @Override protected void onActivityResult(int request,int result,Intent data){
         super.onActivityResult(request,result,data);if(request!=41||result!=RESULT_OK||data==null||data.getData()==null)return;
         Uri uri=data.getData();

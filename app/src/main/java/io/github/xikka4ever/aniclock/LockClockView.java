@@ -1,8 +1,9 @@
-package com.pixelkeepers.clock;
+package io.github.xikka4ever.aniclock;
 
 import android.content.Context;
 import android.graphics.*;
 import android.os.SystemClock;
+import android.os.PowerManager;
 import android.view.MotionEvent;
 import android.view.View;
 
@@ -15,6 +16,8 @@ final class LockClockView extends View {
         {2000,100,200,200,100,500},{2000,100,1000,100,2000,200,1000,100}};
     private final Bitmap[][] frames=new Bitmap[10][];
     private final LockConfig cfg;
+    private final PowerManager power;
+    private Boolean previewPowerSave;
     private final int sw,sh; private final Rect window;private final boolean preview;
     private final Paint pixel=new Paint(),smooth=new Paint(Paint.ANTI_ALIAS_FLAG|Paint.FILTER_BITMAP_FLAG),guide=new Paint(Paint.ANTI_ALIAS_FLAG);
     private Bitmap wall;
@@ -24,11 +27,14 @@ final class LockClockView extends View {
     private Runnable change;
     private final long started=SystemClock.uptimeMillis();
     LockClockView(Context c,int screenWidth,int screenHeight,Rect region,boolean isPreview){
-        super(c);cfg=new LockConfig(c);sw=screenWidth;sh=screenHeight;window=new Rect(region);preview=isPreview;
+        super(c);cfg=new LockConfig(c);power=(PowerManager)c.getSystemService(Context.POWER_SERVICE);sw=screenWidth;sh=screenHeight;window=new Rect(region);preview=isPreview;
         pixel.setFilterBitmap(false);wall=LockConfig.wall(c);setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
     }
     void setOverlayRegion(Rect region,float shift){window.set(region);offsetY=shift;invalidate();}
     void setSwipeProgress(float progress){swipeProgress=LockConfig.clamp(progress,0,1);invalidate();}
+    void setPreviewPowerSave(Boolean mode){
+        if(preview){previewPowerSave=mode;invalidate();}
+    }
     void reloadWall(){if(wall!=null)wall.recycle();wall=LockConfig.wall(getContext());invalidate();}
     void setChangeListener(Runnable r){change=r;}
     private Bitmap image(int digit,int frame){
@@ -54,7 +60,8 @@ final class LockClockView extends View {
             left=LockConfig.clamp(left,sw-ww,0);top=LockConfig.clamp(top,sh-hh,0);
             c.drawBitmap(wall,null,new RectF(left,top,left+ww,top+hh),smooth);
         }
-        float dim=cfg.get("dim",.34f);
+        boolean powerSave=preview&&previewPowerSave!=null?previewPowerSave:power!=null&&power.isPowerSaveMode();
+        float dim=cfg.wallpaperDim(powerSave);
         if(!preview)dim=LockConfig.clamp(dim-cfg.get("swipeBrighten",.14f)*swipeProgress,0,1);
         int alpha=Math.round(dim*255);
         c.drawColor(Color.argb(alpha,0,0,0));

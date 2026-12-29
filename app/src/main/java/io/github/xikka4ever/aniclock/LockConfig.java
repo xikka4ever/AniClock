@@ -1,4 +1,4 @@
-package com.pixelkeepers.clock;
+package io.github.xikka4ever.aniclock;
 
 import android.content.Context;
 import android.content.SharedPreferences;
@@ -20,14 +20,12 @@ final class LockConfig {
     boolean get(String key,boolean def){return p.getBoolean(key,def);}
     void put(String key,float value){p.edit().putFloat(key,value).apply();}
     void put(String key,boolean value){p.edit().putBoolean(key,value).apply();}
+    float powerSaveDimDefault(){return clamp(get("dim",.34f)+.30f,0f,1f);}
+    float wallpaperDim(boolean powerSave){
+        return powerSave?get("dim_power_save",powerSaveDimDefault()):get("dim",.34f);
+    }
     void position(float x,float y){p.edit().putFloat("x",clamp(x,.25f,.75f)).putFloat("y",clamp(y,.28f,.51f)).apply();}
     void reset(){p.edit().putFloat("x",.5f).putFloat("y",.40f).putFloat("size",.76f).putFloat("mw",.56f).putFloat("mh",.28f).apply();}
-    void screenshotPreset(){
-        p.edit().putFloat("x",.50f).putFloat("y",.40f)
-            .putFloat("size",.94f).putFloat("mw",.86f).putFloat("mh",.32f)
-            .putFloat("dim",.50f).putFloat("zoom",1.10f)
-            .putFloat("wx",0f).putFloat("wy",0f).putBoolean("mask",true).apply();
-    }
     static float clamp(float x,float min,float max){return Math.max(min,Math.min(max,x));}
     static File wallFile(Context c){return new File(c.getFilesDir(),WALL);}
     static Bitmap wall(Context c){return BitmapFactory.decodeFile(wallFile(c).getAbsolutePath());}

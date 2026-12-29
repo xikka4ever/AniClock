@@ -1,4 +1,4 @@
-package com.pixelkeepers.clock;
+package io.github.xikka4ever.aniclock;
 import android.app.Activity;
 import android.appwidget.AppWidgetManager;
 import android.content.ComponentName;
@@ -44,7 +44,7 @@ public final class MainActivity extends Activity{
     @Override protected void onCreate(Bundle saved){
         super.onCreate(saved);ScrollView scroll=new ScrollView(this);scroll.setFillViewport(true);scroll.setBackgroundColor(BG);
         LinearLayout root=new LinearLayout(this);root.setOrientation(LinearLayout.VERTICAL);root.setPadding(dp(22),dp(48),dp(22),dp(32));scroll.addView(root);setContentView(scroll);
-        add(root,text("Pixel Keepers",32,WHITE,true),0);add(root,text("Твои пиксельные часы",15,MUTED,false),8);
+        add(root,text("AniClock",32,WHITE,true),0);
         FrameLayout card=new FrameLayout(this);card.setBackground(rounded(PANEL,22));card.setPadding(dp(10),dp(14),dp(10),dp(14));
         preview=getLayoutInflater().inflate(R.layout.widget_clock,card,false);card.addView(preview,new FrameLayout.LayoutParams(-1,dp(146),Gravity.CENTER));add(root,card,24);
         Switch animation=new Switch(this);animation.setText("Анимация персонажей");animation.setTextColor(WHITE);animation.setTextSize(17);animation.setChecked(ClockWidget.animationEnabled(this));animation.setPadding(dp(6),dp(10),dp(6),dp(10));add(root,animation,18);
@@ -53,7 +53,7 @@ public final class MainActivity extends Activity{
         exactButton=button("Разрешить точное обновление",PANEL,MINT);add(root,exactButton,10);
         exactButton.setOnClickListener(v->{if(Build.VERSION.SDK_INT>=31){try{startActivity(new Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM,Uri.parse("package:"+getPackageName())));}catch(Exception e){Toast.makeText(this,"Открой настройки приложения → Будильники и напоминания",Toast.LENGTH_LONG).show();}}});
         Button pin=button("Добавить на главный экран",MINT,BG);add(root,pin,24);
-        pin.setOnClickListener(v->{AppWidgetManager m=AppWidgetManager.getInstance(this);boolean sent=m.isRequestPinAppWidgetSupported()&&m.requestPinAppWidget(new ComponentName(this,ClockWidget.class),null,null);if(!sent)Toast.makeText(this,"Удерживай главный экран → Виджеты → Pixel Keepers",Toast.LENGTH_LONG).show();});
+        pin.setOnClickListener(v->{AppWidgetManager m=AppWidgetManager.getInstance(this);boolean sent=m.isRequestPinAppWidgetSupported()&&m.requestPinAppWidget(new ComponentName(this,ClockWidget.class),null,null);if(!sent)Toast.makeText(this,"Удерживай главный экран → Виджеты → AniClock",Toast.LENGTH_LONG).show();});
         Button lock=button("Экран блокировки",PANEL,MINT);add(root,lock,14);lock.setOnClickListener(v->startActivity(new Intent(this,LockScreenSettingsActivity.class)));
         add(root,text("Анимация зависит от поддержки ViewFlipper лаунчером. Если кадры не воспроизводятся, можно отключить анимацию.",13,MUTED,false),18);
         render(true);

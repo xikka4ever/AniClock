@@ -1,4 +1,4 @@
-package com.pixelkeepers.clock;
+package io.github.xikka4ever.aniclock;
 import android.app.AlarmManager;
 import android.app.PendingIntent;
 import android.appwidget.AppWidgetManager;
@@ -14,7 +14,7 @@ import java.util.Locale;
 
 public final class ClockWidget extends AppWidgetProvider {
     static final String PREFS="keeper_settings", ANIMATION="animation";
-    private static final String ACTION_TICK="com.pixelkeepers.clock.MINUTE_TICK";
+    private static final String ACTION_TICK="io.github.xikka4ever.aniclock.MINUTE_TICK";
     static final int[] SLOT={R.id.slot_0,R.id.slot_1,R.id.slot_2,R.id.slot_3};
     private static final int[] ANIMATED={R.layout.digit_0_animated,R.layout.digit_1_animated,R.layout.digit_2_animated,R.layout.digit_3_animated,R.layout.digit_4_animated,R.layout.digit_5_animated,R.layout.digit_6_animated,R.layout.digit_7_animated,R.layout.digit_8_animated,R.layout.digit_9_animated};
     private static final int[] STATIC={R.layout.digit_0_static,R.layout.digit_1_static,R.layout.digit_2_static,R.layout.digit_3_static,R.layout.digit_4_static,R.layout.digit_5_static,R.layout.digit_6_static,R.layout.digit_7_static,R.layout.digit_8_static,R.layout.digit_9_static};

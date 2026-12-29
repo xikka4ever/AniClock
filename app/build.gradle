@@ -1,14 +1,14 @@
 plugins { id 'com.android.application' }
 android {
-    namespace 'com.pixelkeepers.clock'
+    namespace 'io.github.xikka4ever.aniclock'
     compileSdk 35
 
     defaultConfig {
-        applicationId 'com.pixelkeepers.clock'
+        applicationId 'io.github.xikka4ever.aniclock'
         minSdk 26
         targetSdk 35
-        versionCode 6
-        versionName '0.3.3'
+        versionCode 9
+        versionName '0.4.2'
     }
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17

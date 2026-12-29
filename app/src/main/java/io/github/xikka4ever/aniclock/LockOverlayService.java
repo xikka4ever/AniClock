@@ -1,4 +1,4 @@
-package com.pixelkeepers.clock;
+package io.github.xikka4ever.aniclock;
 
 import android.accessibilityservice.AccessibilityService;
 import android.animation.ValueAnimator;
@@ -106,7 +106,7 @@ public final class LockOverlayService extends AccessibilityService {
     // Only SystemUI view identifiers, visibility, and clock bounds are examined.
     // No text, descriptions, passwords, notification content, screenshots or touch input.
     private static final class Snapshot {
-        boolean lock,blocked,shade,complete;
+        boolean lock,blocked,shade,obstructed,complete;
         String anchor="";
         int y=0,priority=0;
         void observe(String id,Rect b,int p){
@@ -163,6 +163,48 @@ public final class LockOverlayService extends AccessibilityService {
             default:return false;
         }
     }
+    // Match structural SystemUI nodes, not notification text, sender or media metadata.
+    private static boolean notificationRow(String id,AccessibilityNodeInfo node){
+        if(id.equals("expandablenotificationrow")||id.equals("expandable_notification_row")
+                ||id.equals("notification_row")||id.equals("element:notificationrow"))return true;
+        CharSequence cls=node.getClassName();
+        return cls!=null&&cls.toString().endsWith("ExpandableNotificationRow");
+    }
+    private static boolean mediaCard(String id){
+        switch(id){
+            case "qs_media_controls":case "media_session_view":case "media_player":
+            case "actionplaypause":case "media_progress_bar":
+                return true;
+            default:return false;
+        }
+    }
+    private static boolean compactNotificationIcons(String id){
+        switch(id){
+            case "aod_notification_icon_container":
+            case "keyguard_notification_icon_container":
+            case "lockscreen_notification_icon_container":
+            case "notification_shelf_icons":case "shelf_icons":
+            case "element:lockscreennotificationicons":case "element:notificationicons":
+                return true;
+            default:return false;
+        }
+    }
+    private static boolean visibleBounds(AccessibilityNodeInfo node){
+        if(!node.isVisibleToUser())return false;
+        Rect bounds=new Rect();node.getBoundsInScreen(bounds);
+        return !bounds.isEmpty();
+    }
+    // Empty icon/media containers can persist on a clean lockscreen. Only count
+    // an actually visible child, and do not traverse into that child's content.
+    private static boolean hasVisibleChild(AccessibilityNodeInfo node){
+        for(int i=0;i<node.getChildCount()&&i<350;i++){
+            AccessibilityNodeInfo child=node.getChild(i);
+            if(child==null)continue;
+            try{if(isSystemUi(child)&&visibleBounds(child))return true;}
+            finally{child.recycle();}
+        }
+        return false;
+    }
     private static boolean isSystemUi(AccessibilityNodeInfo node){
         return node!=null&&"com.android.systemui".contentEquals(node.getPackageName()==null?"":node.getPackageName());
     }
@@ -179,7 +221,14 @@ public final class LockOverlayService extends AccessibilityService {
                 try{
                     if(!isSystemUi(n))continue;
                     String id=idName(n.getViewIdResourceName());
+                    boolean row=notificationRow(id,n);
+                    boolean media=mediaCard(id);
+                    boolean icons=compactNotificationIcons(id);
                     if(n.isVisibleToUser()){
+                        if(((row||media)&&visibleBounds(n))||
+                                ((icons||id.equals("media_carousel"))&&visibleBounds(n)&&hasVisibleChild(n))){
+                            result.obstructed=true;return result;
+                        }
                         if(blockedId(id)){result.blocked=true;return result;}
                         if(shadeId(id)){result.shade=true;return result;}
                         int p=anchorPriority(id);
@@ -188,8 +237,10 @@ public final class LockOverlayService extends AccessibilityService {
                             result.lock=true;result.observe(id,b,p);
                         }else if(lockMarker(id))result.lock=true;
                     }
-                    // Inspect structure only, and never inspect inside individual notifications.
-                    if(id.equals("notification_stack_scroller")||id.equals("notification_children_container")||id.equals("notification_list"))continue;
+                    // Scan the notification stack for visible rows, but never descend
+                    // into an individual notification, its group, or a media card.
+                    if(row||media||icons||id.equals("notification_children_container")
+                            ||id.equals("notification_content")||id.equals("notification_content_view"))continue;
                     for(int i=0;i<n.getChildCount();i++){
                         if(queue.size()>=350){return result;}
                         AccessibilityNodeInfo child=n.getChild(i);
@@ -203,7 +254,7 @@ public final class LockOverlayService extends AccessibilityService {
     }
     private void apply(Snapshot s){
         // Never animate across authentication, an unrecognized screen, or loss of UI access.
-        if(s.shade){clearAnchor();hideClock();return;}
+        if(s.shade||s.obstructed){clearAnchor();hideClock();return;}
         if(s.blocked||!s.complete||!s.lock){hideClock();return;}
         lastConfirmedAt=SystemClock.uptimeMillis();
         Rect dimensions=LockConfig.screen(this);
@@ -252,7 +303,7 @@ public final class LockOverlayService extends AccessibilityService {
                 PixelFormat.TRANSLUCENT);
             lp.gravity=Gravity.TOP|Gravity.LEFT;lp.x=region.left;lp.y=moved.top;
             if(Build.VERSION.SDK_INT>=30)lp.setFitInsetsTypes(0);
-            lp.setTitle("Pixel Keepers — часы");
+            lp.setTitle("AniClock — часы");
             wm.addView(v,lp);overlay=v;params=lp;
         }catch(RuntimeException ignored){hideClock();clearViewCache();}
     }
