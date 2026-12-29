@@ -1,0 +1,172 @@
+{
+  "0": {
+    "frames": 10,
+    "durationMs": [
+      500,
+      200,
+      100,
+      100,
+      200,
+      500,
+      200,
+      100,
+      100,
+      200
+    ],
+    "periodMs": 2200,
+    "flipperIntervalMs": 100,
+    "flipperChildren": 22
+  },
+  "1": {
+    "frames": 9,
+    "durationMs": [
+      500,
+      200,
+      100,
+      200,
+      100,
+      200,
+      100,
+      200,
+      100
+    ],
+    "periodMs": 1700,
+    "flipperIntervalMs": 100,
+    "flipperChildren": 17
+  },
+  "2": {
+    "frames": 9,
+    "durationMs": [
+      500,
+      200,
+      100,
+      200,
+      100,
+      100,
+      100,
+      100,
+      200
+    ],
+    "periodMs": 1600,
+    "flipperIntervalMs": 100,
+    "flipperChildren": 16
+  },
+  "3": {
+    "frames": 12,
+    "durationMs": [
+      500,
+      100,
+      200,
+      500,
+      100,
+      200,
+      500,
+      100,
+      200,
+      500,
+      100,
+      200
+    ],
+    "periodMs": 3200,
+    "flipperIntervalMs": 100,
+    "flipperChildren": 32
+  },
+  "4": {
+    "frames": 10,
+    "durationMs": [
+      100,
+      100,
+      100,
+      100,
+      100,
+      100,
+      100,
+      100,
+      100,
+      100
+    ],
+    "periodMs": 1000,
+    "flipperIntervalMs": 100,
+    "flipperChildren": 10
+  },
+  "5": {
+    "frames": 8,
+    "durationMs": [
+      500,
+      200,
+      200,
+      100,
+      500,
+      200,
+      500,
+      100
+    ],
+    "periodMs": 2300,
+    "flipperIntervalMs": 100,
+    "flipperChildren": 23
+  },
+  "6": {
+    "frames": 9,
+    "durationMs": [
+      100,
+      100,
+      200,
+      100,
+      100,
+      100,
+      100,
+      200,
+      100
+    ],
+    "periodMs": 1100,
+    "flipperIntervalMs": 100,
+    "flipperChildren": 11
+  },
+  "7": {
+    "frames": 9,
+    "durationMs": [
+      1000,
+      200,
+      200,
+      1000,
+      200,
+      1000,
+      200,
+      1000,
+      200
+    ],
+    "periodMs": 5000,
+    "flipperIntervalMs": 100,
+    "flipperChildren": 50
+  },
+  "8": {
+    "frames": 6,
+    "durationMs": [
+      2000,
+      100,
+      200,
+      200,
+      100,
+      500
+    ],
+    "periodMs": 3100,
+    "flipperIntervalMs": 100,
+    "flipperChildren": 31
+  },
+  "9": {
+    "frames": 8,
+    "durationMs": [
+      2000,
+      100,
+      1000,
+      100,
+      2000,
+      200,
+      1000,
+      100
+    ],
+    "periodMs": 6500,
+    "flipperIntervalMs": 100,
+    "flipperChildren": 65
+  }
+}

@@ -1,0 +1,13 @@
+<resources>
+    <string name="app_name">Pixel Keepers</string>
+    <string name="widget_description">Четыре пиксельных хранителя времени</string>
+    <string name="lock_service_description">Пиксельные часы на экране блокировки. Проверяет идентификаторы, видимость и положение элементов SystemUI, чтобы скрываться при открытии шторки и ввода PIN. Не читает текст, пароли, уведомления, не перехватывает касания и не снимает блокировку.</string>
+    <style name="AppTheme" parent="android:style/Theme.Material.NoActionBar">
+        <item name="android:fontFamily">sans</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:statusBarColor">#11151D</item>
+        <item name="android:navigationBarColor">#11151D</item>
+        <item name="android:windowBackground">#11151D</item>
+        <item name="android:colorAccent">#A3E1D5</item>
+    </style>
+</resources>
